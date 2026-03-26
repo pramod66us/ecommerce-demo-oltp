@@ -1,4 +1,4 @@
-# Amazon OLTP — Simulated Retail Database
+# Ecommerce OLTP — Simulated Retail Database
 
 A production-grade PostgreSQL 16 simulation of Amazon's Retail & E-Commerce OLTP system.  
 Covers **US + India** markets across **58 tables**, **5 schemas**, and **500,000+ rows** of logically connected data.
