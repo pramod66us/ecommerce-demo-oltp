@@ -1,0 +1,42 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: amazon_oltp_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-amazon_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-amazon_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-amazon_oltp}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-amazon_user} -d ${POSTGRES_DB:-amazon_oltp}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  seeder:
+    build:
+      context: .
+      dockerfile: Dockerfile.seed
+    container_name: amazon_oltp_seeder
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: ${POSTGRES_USER:-amazon_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-amazon_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-amazon_oltp}
+    volumes:
+      - ./seed:/app/seed
+      - ./summary:/app/summary
+
+volumes:
+  pgdata:
